@@ -1,0 +1,44 @@
+enum Role {
+  ADMIN
+  TRAVELER
+}
+
+enum MaritalStatus {
+  SINGLE
+  MARRIED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+model User {
+  id            String        @id @default(uuid(7)) @db.Uuid
+  name          String        @db.VarChar(120)
+  email         String        @unique @db.VarChar(160)
+  phone         String?       @unique @db.VarChar(20) // E.164 sem "+", ex: 5531999999999
+  passwordHash  String        @map("password_hash") @db.VarChar(100)
+  role          Role          @default(TRAVELER)
+  maritalStatus MaritalStatus @map("marital_status")
+  gender        Gender
+  interestedIn  Gender?       @map("interested_in")
+  birthDate     DateTime      @map("birth_date") @db.Date
+  bio           String?       @db.VarChar(500)
+  cupidOptIn    Boolean       @default(false) @map("cupid_opt_in")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tripsCreated  Trip[]
+  bookings      Booking[]
+  invitesSent   Invite[]             @relation("InviteSender")
+  likesGiven    CupidLike[]          @relation("LikeFrom")
+  likesReceived CupidLike[]          @relation("LikeTo")
+  matchesAsA    RomanceMatch[]       @relation("MatchUserA")
+  matchesAsB    RomanceMatch[]       @relation("MatchUserB")
+  memberships   ConversationMember[]
+  messages      Message[]
+
+  @@map("users")
+}

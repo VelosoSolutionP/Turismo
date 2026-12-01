@@ -1,0 +1,43 @@
+enum TripSeason {
+  LONG_HOLIDAY // feriado prolongado
+  VACATION // férias
+  YEAR_END // fim de ano
+}
+
+enum TripStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  CANCELLED
+}
+
+model Trip {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  title       String     @db.VarChar(150)
+  destination String     @db.VarChar(150)
+  description String     @db.Text
+  season      TripSeason
+  status      TripStatus @default(DRAFT)
+  startDate   DateTime   @map("start_date") @db.Date
+  endDate     DateTime   @map("end_date") @db.Date
+  price       Decimal    @db.Decimal(10, 2)
+  capacity    Int        @db.SmallInt
+  /// Contador desnormalizado: evita COUNT(*) em bookings a cada reserva/listagem.
+  seatsTaken  Int        @default(0) @map("seats_taken") @db.SmallInt
+  coverUrl    String?    @map("cover_url") @db.VarChar(500)
+  createdById String     @map("created_by_id") @db.Uuid
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  createdBy     User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  bookings      Booking[]
+  invites       Invite[]
+  likes         CupidLike[]
+  matches       RomanceMatch[]
+  conversations Conversation[]
+
+  @@index([status, startDate]) // vitrine: viagens publicadas por data
+  @@index([season, startDate]) // filtro por temporada
+  @@index([createdById])
+  @@map("trips")
+}

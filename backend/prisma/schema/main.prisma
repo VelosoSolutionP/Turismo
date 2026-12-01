@@ -1,0 +1,11 @@
+// Configuração do gerador e do banco. Cada tabela fica no seu próprio arquivo.
+generator client {
+  provider            = "prisma-client"
+  output              = "../../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

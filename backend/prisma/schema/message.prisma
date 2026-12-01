@@ -1,0 +1,15 @@
+model Message {
+  /// UUIDv7 é ordenado no tempo: índice compacto e paginação por cursor estável.
+  id             String   @id @default(uuid(7)) @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  senderId       String   @map("sender_id") @db.Uuid
+  body           String   @db.VarChar(2000)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, id(sort: Desc)]) // histórico paginado, mais recentes primeiro
+  @@index([senderId])
+  @@map("messages")
+}

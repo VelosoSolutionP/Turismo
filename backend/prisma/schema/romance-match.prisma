@@ -1,0 +1,19 @@
+/// Par formado pelo Cupido. userAId < userBId (ordem canônica) garante unicidade do par.
+model RomanceMatch {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  tripId         String   @map("trip_id") @db.Uuid
+  userAId        String   @map("user_a_id") @db.Uuid
+  userBId        String   @map("user_b_id") @db.Uuid
+  conversationId String   @unique @map("conversation_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  trip         Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userA        User         @relation("MatchUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB        User         @relation("MatchUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, userAId, userBId])
+  @@index([userBId])
+  @@index([createdAt]) // BI
+  @@map("romance_matches")
+}

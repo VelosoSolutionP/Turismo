@@ -1,0 +1,12 @@
+/// Eventos recebidos pelo webhook do WhatsApp (auditoria + idempotência).
+model WhatsappEvent {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  externalId String   @unique @map("external_id") @db.VarChar(128) // id da Meta: evita processar duas vezes
+  fromPhone  String   @map("from_phone") @db.VarChar(20)
+  body       String?  @db.Text
+  payload    Json     @db.JsonB
+  receivedAt DateTime @default(now()) @map("received_at") @db.Timestamptz(3)
+
+  @@index([fromPhone, receivedAt])
+  @@map("whatsapp_events")
+}
