@@ -46,8 +46,8 @@ export default function Home({ searchParams }: PageProps<'/'>) {
           </h1>
           <Reveal delay={500}>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-dim">
-              Roteiros prontos com transporte, hospedagem e guia. Você garante a vaga, conhece a turma no chat do grupo antes de
-              embarcar e, se estiver solteiro(a), ainda pode ativar o Cupido da viagem. 💘
+              Roteiros prontos com transporte, hospedagem e guia, saindo de BH. Você escolhe o destino, garante a vaga e só
+              se preocupa em aproveitar.
             </p>
           </Reveal>
           <Reveal delay={650}>
@@ -94,8 +94,6 @@ export default function Home({ searchParams }: PageProps<'/'>) {
       </section>
 
       <WhyTurimo />
-      <HowItWorks />
-      <Community />
       <Faq />
       <FinalCta />
     </>
@@ -198,30 +196,42 @@ async function DestinationMarquee() {
   );
 }
 
-/** Portal: as três temporadas na entrada, cada uma com o que tem aberto agora. */
+/** Portal das temporadas: o card gira e mostra as viagens abertas daquela temporada. */
 async function SeasonPortal() {
   const trips = await getTrips();
   if (!trips) return null;
   return (
-    <section className="grid gap-5 py-14 md:grid-cols-3">
+    <section className="grid gap-6 py-14 md:grid-cols-3">
       {SEASONS.map((s, i) => {
         const list = trips.filter((t) => t.season === s);
-        const next = list[0];
         return (
           <Reveal key={s} delay={i * 120}>
-            <Link href={`/?season=${s}#viagens`} className="group glass spot flex h-full flex-col gap-3 p-7 transition duration-500 hover:-translate-y-2 hover:border-accent/60">
-              <div className="flex items-center justify-between">
-                <span className="text-4xl transition duration-500 group-hover:-rotate-12 group-hover:scale-125">{SEASON_COPY[s].icon}</span>
-                <span className="rounded-full bg-ink-100 px-3 py-1 text-sm text-dim">
-                  {list.length} {list.length === 1 ? 'viagem' : 'viagens'}
-                </span>
+            <Link href={`/?season=${s}#viagens`} className="flip block h-[330px]" aria-label={`${SEASON_COPY[s].title}: ${list.length} viagens`}>
+              <div className="flip-inner">
+                <div className="flip-face flex flex-col gap-3 p-7">
+                  <div className="flex items-center justify-between">
+                    <span className="morph grid h-16 w-16 place-items-center bg-ink-100 text-4xl ring-1 ring-brd">{SEASON_COPY[s].icon}</span>
+                    <span className="rounded-full bg-ink-100 px-3 py-1 text-sm text-dim">
+                      {list.length} {list.length === 1 ? 'viagem' : 'viagens'}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-2xl font-bold">{SEASON_COPY[s].title}</h3>
+                  <p className="text-dim">{SEASON_COPY[s].text}</p>
+                  <p className="mt-auto text-sm font-semibold text-accent-fg">Ver datas ↻</p>
+                </div>
+                <div className="flip-face flip-back flex flex-col p-7" aria-hidden>
+                  <p className="eyebrow">{SEASON_COPY[s].title}</p>
+                  <ul className="mt-4 flex-1 space-y-2 overflow-hidden">
+                    {list.slice(0, 6).map((t) => (
+                      <li key={t.id} className="flex items-baseline justify-between gap-3">
+                        <span className="truncate font-semibold">{t.title}</span>
+                        <span className="shrink-0 text-sm text-dim">{shortDate(t.startDate)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <span className="btn-primary mt-3 self-start rounded-xl px-4 py-2 text-sm font-bold">Ver {list.length === 1 ? 'a viagem' : `as ${list.length}`} →</span>
+                </div>
               </div>
-              <h3 className="text-2xl font-bold">{SEASON_COPY[s].title}</h3>
-              <p className="text-dim">{SEASON_COPY[s].text}</p>
-              <p className="mt-auto pt-2 text-sm font-semibold text-accent-fg">
-                {next ? `Próxima: ${next.title} · ${shortDate(next.startDate)}` : 'Novas datas em breve'}{' '}
-                <span className="inline-block transition group-hover:translate-x-1">→</span>
-              </p>
             </Link>
           </Reveal>
         );
@@ -272,8 +282,18 @@ const REASONS = [
   { icon: '🧭', title: 'Guia do começo ao fim', text: 'Um guia da Turimo acompanha o grupo do embarque até a volta.' },
   { icon: '🛡️', title: 'Seguro-viagem incluso', text: 'Todo pacote já vem com seguro-viagem para você ir tranquilo.' },
   { icon: '💬', title: 'Grupo antes da viagem', text: 'Confirmou, entrou no chat: a turma se conhece antes de embarcar.' },
-  { icon: '💘', title: 'Cupido para solteiros', text: 'Quer conhecer alguém? Ative o Cupido e veja quem também está a fim.' },
+  { icon: '🗓️', title: 'Feriado o ano todo', text: 'Saídas em todos os feriadões, nas férias de janeiro e julho e no réveillon.' },
   { icon: '📲', title: 'Tudo pelo WhatsApp', text: 'Confirmação, avisos e atendimento direto no seu WhatsApp.' },
+];
+
+/* cada card com seu formato, inclinação e ritmo: soltos, não em grade engessada */
+const SHAPES = [
+  { radius: '36px 12px 36px 12px', rot: '-1.5deg', dur: '7s', dl: '0s', offset: 'lg:mt-0' },
+  { radius: '12px 40px 12px 40px', rot: '1.2deg', dur: '8.5s', dl: '-2s', offset: 'lg:mt-12' },
+  { radius: '40px 40px 12px 40px', rot: '-1deg', dur: '6.5s', dl: '-4s', offset: 'lg:mt-4' },
+  { radius: '12px 36px 36px 36px', rot: '1.6deg', dur: '9s', dl: '-1s', offset: 'lg:-mt-6' },
+  { radius: '40px 12px 40px 40px', rot: '-1.4deg', dur: '7.5s', dl: '-3s', offset: 'lg:mt-6' },
+  { radius: '24px 48px 24px 48px', rot: '1deg', dur: '8s', dl: '-5s', offset: 'lg:-mt-2' },
 ];
 
 function WhyTurimo() {
@@ -285,99 +305,24 @@ function WhyTurimo() {
           Você só precisa <span className="grad">fazer a mala.</span>
         </h2>
       </Reveal>
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {REASONS.map((r, i) => (
-          <Reveal key={r.title} delay={(i % 3) * 110}>
-            <div className="group glass spot h-full p-7 transition duration-500 hover:-translate-y-1.5">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-ink-100 text-3xl ring-1 ring-brd transition duration-500 group-hover:rotate-6 group-hover:scale-110">
-                {r.icon}
-              </span>
-              <h3 className="mt-5 text-xl font-bold">{r.title}</h3>
-              <p className="mt-2 text-dim">{r.text}</p>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-const STEPS = [
-  { title: 'Escolha a viagem', text: 'Feriado, férias ou réveillon: o roteiro já vem pronto, com transporte, hospedagem e guia.' },
-  { title: 'Garanta a vaga', text: 'Reserve pelo site em um minuto. A vaga fica separada enquanto você acerta o pagamento.' },
-  { title: 'Confirme no WhatsApp', text: 'A agência confirma o pagamento e você recebe a confirmação na hora, no WhatsApp.' },
-  { title: 'Entre no grupo', text: 'O chat da viagem libera na confirmação. Agora é só contar os dias.' },
-];
-
-function HowItWorks() {
-  return (
-    <section id="como-funciona" className="scroll-mt-28 py-14">
-      <Reveal>
-        <p className="eyebrow">Como funciona</p>
-        <h2 className="mt-3 text-4xl font-extrabold sm:text-5xl">Da reserva ao embarque</h2>
-      </Reveal>
-      <ol className="relative mt-12 grid gap-5 md:grid-cols-4">
-        <span aria-hidden className="absolute left-0 right-0 top-9 hidden h-0.5 bg-gradient-to-r from-c1 via-c2 to-c3 opacity-40 md:block" />
-        {STEPS.map((s, i) => (
-          <Reveal key={s.title} as="li" delay={i * 140}>
-            <div className="glass spot relative h-full p-7">
-              <span className="btn-primary grid h-12 w-12 place-items-center rounded-2xl font-display text-xl font-extrabold">{i + 1}</span>
-              <h3 className="mt-5 text-xl font-bold">{s.title}</h3>
-              <p className="mt-2 text-dim">{s.text}</p>
-            </div>
-          </Reveal>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function Community() {
-  const chat = [
-    { who: 'Guia Turimo', msg: 'Embarque às 21h no ponto de encontro. Levem casaco! 🧥', me: false },
-    { who: 'Você', msg: 'Bora! Alguém mais vai de primeira viagem?', me: true },
-    { who: 'Carla', msg: 'Eu! Já separei o protetor 😎', me: false },
-  ];
-  return (
-    <section className="grid gap-6 py-14 lg:grid-cols-2">
-      <Reveal>
-        <div id="cupido" className="glass spot relative h-full scroll-mt-28 overflow-hidden p-9">
-          <div aria-hidden className="absolute -right-20 -top-20 h-64 w-64 animate-pulse rounded-full bg-c3/25 blur-3xl" />
-          <p className="eyebrow !text-c3">Cupido da viagem</p>
-          <h2 className="mt-4 text-4xl font-extrabold">Já vimos romance começar no ônibus. 💘</h2>
-          <p className="mt-4 text-lg text-dim">
-            Solteiros confirmados na mesma viagem podem ativar o Cupido e ver quem também quer conhecer alguém. Curtida dos dois
-            lados abre um chat privado, só de vocês.
-          </p>
-          <ul className="mt-6 space-y-3 text-ink-700">
-            <li>✦ Só para solteiros, maiores de idade e confirmados na viagem</li>
-            <li>✦ Ninguém fica sabendo de quem você pulou</li>
-            <li>✦ Casados participam do chat do grupo; conversa privada não é permitida</li>
-          </ul>
-        </div>
-      </Reveal>
-      <Reveal delay={150}>
-        <div className="glass spot relative h-full overflow-hidden p-9">
-          <div aria-hidden className="absolute -bottom-20 -left-20 h-64 w-64 animate-pulse rounded-full bg-c1/20 blur-3xl" />
-          <p className="eyebrow">Chat do grupo</p>
-          <h2 className="mt-4 text-4xl font-extrabold">A turma se conhece antes de embarcar.</h2>
-          <p className="mt-4 text-lg text-dim">
-            Confirmou a reserva, entrou no grupo. Combine o que levar, descubra quem senta do seu lado e receba os avisos do guia na hora.
-          </p>
-          <div className="mt-7 space-y-3">
-            {chat.map((m, i) => (
-              <Reveal key={m.msg} delay={300 + i * 350}>
-                <div className={`flex ${m.me ? 'justify-end' : ''}`}>
-                  <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${m.me ? 'btn-primary rounded-br-md' : 'rounded-bl-md bg-ink-100'}`}>
-                    {!m.me && <p className="text-xs font-bold text-accent-fg">{m.who}</p>}
-                    {m.msg}
-                  </div>
+      <div className="mt-12 grid gap-x-7 gap-y-16 pb-10 sm:grid-cols-2 lg:grid-cols-3">
+        {REASONS.map((r, i) => {
+          const shape = SHAPES[i % SHAPES.length]!;
+          return (
+            <Reveal key={r.title} delay={(i % 3) * 120} className={shape.offset}>
+              <div className="loose" style={{ '--rot': shape.rot, '--dur': shape.dur, '--dl': shape.dl } as React.CSSProperties}>
+                <div className="loose-card glass spot relative p-7" style={{ borderRadius: shape.radius }}>
+                  <span className="morph grid h-16 w-16 place-items-center text-3xl" style={{ background: 'var(--btn-bg)' }}>
+                    {r.icon}
+                  </span>
+                  <h3 className="mt-5 text-xl font-bold">{r.title}</h3>
+                  <p className="mt-2 text-dim">{r.text}</p>
                 </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </Reveal>
+              </div>
+            </Reveal>
+          );
+        })}
+      </div>
     </section>
   );
 }

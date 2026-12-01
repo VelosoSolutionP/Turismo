@@ -310,49 +310,163 @@ h4 {
   to { transform: translateX(-50%); }
 }
 
-/* ===== Botão do WhatsApp com efeito de água ===== */
+/* ===== Card que gira (frente: foto · verso: detalhes, com a foto saltando pra fora) ===== */
+.flip {
+  perspective: 1400px;
+}
+.flip-inner {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1s var(--ease);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 28px;
+  border: 1px solid var(--card-brd);
+  background: var(--card-solid);
+  box-shadow: var(--shadow);
+}
+.flip-back {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in oklab, var(--c3) 22%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in oklab, var(--c1) 18%, transparent), transparent 60%),
+    var(--card-solid);
+}
+/* foto que "sai" do card no verso */
+.pop {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: -34px;
+  height: 128px;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 26px 40px -18px rgba(0, 0, 0, 0.8), 0 0 0 3px var(--card-solid);
+  transform: translateY(40px) scale(0.6) rotate(0deg);
+  opacity: 0;
+  transition: transform 0.9s var(--ease) 0.25s, opacity 0.4s 0.25s;
+}
+@media (hover: hover) {
+  .flip:hover .flip-inner {
+    transform: rotateY(180deg) translateZ(30px);
+  }
+  .flip:hover .pop {
+    transform: translateY(0) scale(1.06) rotate(-3deg);
+    opacity: 1;
+  }
+}
+
+/* ===== Cards soltos (Por que a Turimo): flutuam, mudam de forma e refletem ===== */
+.loose {
+  animation: loose var(--dur, 7s) ease-in-out infinite;
+  animation-delay: var(--dl, 0s);
+  -webkit-box-reflect: below 10px linear-gradient(transparent 72%, rgba(255, 255, 255, 0.14));
+}
+@keyframes loose {
+  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+  50% { transform: translateY(-16px) rotate(calc(var(--rot, 0deg) * -1)); }
+}
+.loose-card {
+  transition: transform 0.8s var(--ease), border-radius 0.8s var(--ease);
+  transform-style: preserve-3d;
+}
+.loose:hover .loose-card {
+  transform: perspective(900px) rotateY(-14deg) rotateX(8deg) scale(1.04);
+  border-radius: 48px 14px 48px 14px;
+}
+/* brilho que atravessa o card no hover */
+.loose-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  transition: background-position 1s var(--ease);
+}
+.loose:hover .loose-card::before {
+  background-position: -20% 0;
+}
+/* ícone em gota que muda de forma */
+.morph {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  animation: morph 8s ease-in-out infinite;
+}
+@keyframes morph {
+  33% { border-radius: 63% 37% 41% 59% / 57% 61% 39% 43%; }
+  66% { border-radius: 36% 64% 52% 48% / 63% 38% 62% 37%; }
+}
+
+/* ===== WhatsApp: tinta roxa de spray sobre grafite, com água por dentro ===== */
 .wa {
   position: fixed;
-  right: 1.25rem;
-  bottom: 1.25rem;
+  right: 1.5rem;
+  bottom: 1.5rem;
   z-index: 50;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 9999px;
-  color: #fff;
+  width: 70px;
+  height: 70px;
+  color: #f3e8ff;
   isolation: isolate;
   transition: transform 0.5s var(--ease);
   animation: bob 4s ease-in-out infinite;
 }
 .wa:hover {
-  transform: scale(1.08);
+  transform: scale(1.08) rotate(-4deg);
 }
-/* ondas concêntricas, como pedra caindo na água */
+/* parede de grafite atrás: respingos e escorridos de spray roxo */
+.wa-spray {
+  position: absolute;
+  inset: -34px;
+  z-index: -3;
+  pointer-events: none;
+  overflow: visible;
+}
+.wa-drip {
+  transform-origin: top;
+  animation: drip 3.6s ease-in infinite;
+}
+.wa-drip.d2 { animation-delay: 1.2s; animation-duration: 4.4s; }
+.wa-drip.d3 { animation-delay: 2.1s; animation-duration: 3.1s; }
+@keyframes drip {
+  0% { transform: scaleY(0.2); }
+  70% { transform: scaleY(1); }
+  100% { transform: scaleY(1); opacity: 0; }
+}
 .wa-ring {
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  border: 2px solid rgba(37, 211, 102, 0.7);
+  border: 2px solid rgba(168, 85, 247, 0.75);
   z-index: -2;
   animation: wa-ring 3s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
 }
-.wa-ring:nth-child(2) { animation-delay: 1s; }
-.wa-ring:nth-child(3) { animation-delay: 2s; }
+.wa-ring:nth-of-type(2) { animation-delay: 1s; }
+.wa-ring:nth-of-type(3) { animation-delay: 2s; }
 @keyframes wa-ring {
-  0% { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(2.3); opacity: 0; }
+  0% { transform: scale(1); opacity: 0.85; }
+  100% { transform: scale(2.2); opacity: 0; }
 }
-/* bolha com água balançando por dentro */
+/* corpo grafite com textura e água roxa balançando */
 .wa-body {
   position: absolute;
   inset: 0;
   overflow: hidden;
   border-radius: 9999px;
   z-index: -1;
-  background: #128c4a;
-  box-shadow: 0 12px 30px -8px rgba(37, 211, 102, 0.75), inset 0 -6px 14px rgba(0, 0, 0, 0.25);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.12), transparent 40%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 5px),
+    #2a2a31;
+  box-shadow: 0 14px 32px -10px rgba(147, 51, 234, 0.8), inset 0 -6px 14px rgba(0, 0, 0, 0.45), 0 0 0 2px #3a3a42;
 }
 .wa-wave {
   position: absolute;
@@ -360,42 +474,46 @@ h4 {
   width: 200%;
   height: 200%;
   border-radius: 42%;
-  background: #25d366;
-  top: 38%;
+  background: #7e22ce;
+  top: 52%;
   animation: wa-wave 6s linear infinite;
+  transition: top 0.9s var(--ease);
 }
 .wa-wave.two {
-  top: 45%;
+  top: 58%;
   border-radius: 38%;
-  background: rgba(120, 255, 170, 0.45);
+  background: rgba(192, 132, 252, 0.5);
   animation-duration: 9s;
   animation-direction: reverse;
 }
-.wa:hover .wa-wave { top: 8%; transition: top 0.8s var(--ease); }
-.wa:hover .wa-wave.two { top: 14%; }
+.wa:hover .wa-wave { top: 10%; }
+.wa:hover .wa-wave.two { top: 16%; }
 @keyframes wa-wave {
   to { transform: rotate(360deg); }
 }
 @keyframes bob {
   50% { transform: translateY(-6px); }
 }
-.wa-label {
+/* assinatura em letra de pichação */
+.wa-tag {
   position: absolute;
-  right: calc(100% + 12px);
+  right: calc(100% + 18px);
+  bottom: 14px;
   white-space: nowrap;
-  border-radius: 9999px;
-  padding: 0.45rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  background: var(--card-solid);
-  color: var(--text);
-  border: 1px solid var(--card-brd);
+  font-family: var(--font-marker-pm), cursive;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #c084fc;
+  text-shadow: 0 0 1px #581c87, 2px 2px 0 #2a2a31, 0 0 18px rgba(168, 85, 247, 0.55);
+  transform: rotate(-6deg) translateX(10px);
   opacity: 0;
-  transform: translateX(8px);
-  transition: opacity 0.35s, transform 0.35s var(--ease);
+  transition: opacity 0.4s, transform 0.5s var(--ease);
   pointer-events: none;
 }
-.wa:hover .wa-label { opacity: 1; transform: none; }
+.wa:hover .wa-tag {
+  opacity: 1;
+  transform: rotate(-6deg);
+}
 
 /* FAQ */
 .faq summary::-webkit-details-marker { display: none; }

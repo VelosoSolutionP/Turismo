@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { Inter, Sora } from 'next/font/google';
+import { Inter, Permanent_Marker, Sora } from 'next/font/google';
 import { AuthProvider } from '@/components/auth-provider';
 import { Effects } from '@/components/effects';
 import { Header } from '@/components/header';
@@ -10,6 +10,7 @@ import './globals.css';
 
 // next/font baixa as fontes no build e serve do próprio domínio (nada de CDN em produção).
 const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
+const marker = Permanent_Marker({ variable: '--font-marker-pm', subsets: ['latin'], weight: '400' });
 const sora = Sora({ variable: '--font-sora', subsets: ['latin'], weight: ['400', '600', '700', '800'] });
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ const themeScript = `try{document.documentElement.dataset.theme=localStorage.get
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="pt-BR" data-theme="dark" suppressHydrationWarning className={`${inter.variable} ${sora.variable} h-full antialiased`}>
+    <html lang="pt-BR" data-theme="dark" suppressHydrationWarning className={`${inter.variable} ${sora.variable} ${marker.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
@@ -59,27 +60,17 @@ function HeaderShell() {
 
 function Footer() {
   return (
-    <footer className="border-t border-line bg-bg-2/60">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 text-sm sm:grid-cols-3 sm:px-6">
-        <div>
-          <p className="font-display text-lg font-extrabold">
-            Turimo<span className="grad">.</span>
-          </p>
-          <p className="mt-2 text-dim">Excursões em grupo para feriados prolongados, férias e fim de ano, saindo de Belo Horizonte.</p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <p className="eyebrow">Navegue</p>
-          <Link href="/#viagens" className="text-dim hover:text-fg">Próximas viagens</Link>
-          <Link href="/#como-funciona" className="text-dim hover:text-fg">Como funciona</Link>
-          <Link href="/#cupido" className="text-dim hover:text-fg">Cupido</Link>
-        </div>
-        <div className="flex flex-col gap-2">
-          <p className="eyebrow">Sobre</p>
-          <Link href="/creditos" className="text-dim hover:text-fg">Créditos das fotos</Link>
-          <a href="https://velososolution.com.br/" target="_blank" rel="noopener noreferrer" className="text-dim hover:text-fg">
-            Desenvolvido por <span className="font-semibold text-fg">Veloso Solution</span>
+    <footer className="border-t border-line">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 pr-28 text-sm text-dim sm:px-6 sm:pr-28">
+        <span className="font-display text-base font-extrabold text-fg">
+          Turimo<span className="grad">.</span>
+        </span>
+        <span className="flex gap-5">
+          <Link href="/creditos" className="hover:text-fg">Créditos das fotos</Link>
+          <a href="https://velososolution.com.br/" target="_blank" rel="noopener noreferrer" className="hover:text-fg">
+            feito por <span className="font-semibold text-fg">Veloso Solution</span>
           </a>
-        </div>
+        </span>
       </div>
     </footer>
   );
