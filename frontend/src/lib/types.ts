@@ -33,6 +33,9 @@ export interface Trip {
   seatsTaken: number;
   seatsLeft: number;
   coverUrl: string | null;
+  departureCity: string;
+  highlights: string[];
+  includes: string[];
 }
 
 export interface Booking {

@@ -65,7 +65,7 @@ function Account({ user }: { user: User }) {
                 <Link href={`/viagens/${b.trip.id}`} className="font-semibold hover:text-sea-700">{b.trip.title}</Link>
                 <p className="text-sm text-ink-500">{date(b.trip.startDate)} a {date(b.trip.endDate)} · {brl(b.amount)}</p>
               </div>
-              <Badge className={b.status === 'CONFIRMED' ? 'bg-emerald-100 text-emerald-800' : b.status === 'PENDING' ? 'bg-amber-100 text-amber-800' : 'bg-ink-100 text-ink-500'}>
+              <Badge className={b.status === 'CONFIRMED' ? 'bg-emerald-500/15 text-emerald-500' : b.status === 'PENDING' ? 'bg-amber-500/15 text-amber-500' : 'bg-ink-100 text-ink-500'}>
                 {BOOKING_LABEL[b.status]}
               </Badge>
               {b.status === 'CONFIRMED' && user.maritalStatus === 'SINGLE' && user.cupidOptIn && (
@@ -91,9 +91,9 @@ function Account({ user }: { user: User }) {
             {married ? (
               <Alert tone="info">Casados usam o chat do grupo da viagem. Cupido e conversas privadas são só para solteiros.</Alert>
             ) : (
-              <div className="flex flex-col gap-4 rounded-xl bg-rose-50 p-4">
-                <label className="flex items-center gap-2 text-sm font-semibold text-rose-700">
-                  <input type="checkbox" name="cupidOptIn" defaultChecked={user.cupidOptIn} className="h-4 w-4 accent-rose-500" />
+              <div className="flex flex-col gap-4 rounded-xl bg-c4/10 p-4 ring-1 ring-c4/25">
+                <label className="flex items-center gap-2 text-sm font-semibold text-c4">
+                  <input type="checkbox" name="cupidOptIn" defaultChecked={user.cupidOptIn} className="h-4 w-4 accent-[var(--c4)]" />
                   💘 Ativar o Cupido nas minhas viagens
                 </label>
                 <Field label="Tenho interesse em">

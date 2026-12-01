@@ -18,3 +18,7 @@ export const BOOKING_LABEL: Record<BookingStatus, string> = {
 };
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+const DAY_MS = 86_400_000;
+export const nights = (start: string, end: string) => Math.round((Date.parse(end) - Date.parse(start)) / DAY_MS);
+export const shortDate = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).replace('.', '');

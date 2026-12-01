@@ -53,7 +53,7 @@ function Cupid() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {candidates?.map((c) => (
           <Card key={c.id} className="flex flex-col gap-3">
-            <div className="flex h-24 items-center justify-center rounded-xl bg-gradient-to-br from-rose-100 to-sunset-500/20 text-4xl font-bold text-rose-500">
+            <div className="flex h-24 items-center justify-center rounded-xl bg-gradient-to-br from-c4/25 to-c3/20 font-display text-4xl font-bold text-c4">
               {c.name[0]}
             </div>
             <div>

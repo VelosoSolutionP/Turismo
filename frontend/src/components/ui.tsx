@@ -4,18 +4,18 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'romance';
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-sea-600 text-white hover:bg-sea-700',
-  secondary: 'bg-white text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50',
-  ghost: 'text-ink-700 hover:bg-ink-100',
+  primary: 'btn-primary shadow-[0_8px_24px_-12px_var(--accent)]',
+  secondary: 'bg-ink-100 text-fg ring-1 ring-brd hover:bg-ink-200',
+  ghost: 'text-dim hover:bg-ink-100 hover:text-fg',
   danger: 'bg-red-600 text-white hover:bg-red-700',
-  romance: 'bg-rose-500 text-white hover:bg-rose-600',
+  romance: 'bg-gradient-to-b from-c4 to-c3 text-white hover:brightness-110',
 };
 
 export function Button({ variant = 'primary', className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return (
     <button
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-300 disabled:cursor-not-allowed disabled:opacity-50',
         VARIANTS[variant],
         className,
       )}
@@ -25,7 +25,7 @@ export function Button({ variant = 'primary', className, ...props }: ButtonHTMLA
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx('rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink-100', className)}>{children}</div>;
+  return <div className={cx('glass p-5', className)}>{children}</div>;
 }
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -38,7 +38,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   );
 }
 
-const control = 'w-full rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-sea-500 focus:ring-2 focus:ring-sea-100';
+const control = 'w-full rounded-xl border border-line bg-bg-2/70 px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-dim/70 focus:border-accent focus:ring-2 focus:ring-sea-100';
 
 export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cx(control, p.className)} />;
 export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx(control, p.className)} />;
@@ -46,9 +46,9 @@ export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <tex
 
 export function Alert({ tone = 'error', children }: { tone?: 'error' | 'success' | 'info'; children: ReactNode }) {
   const tones = {
-    error: 'bg-red-50 text-red-700 ring-red-200',
-    success: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-    info: 'bg-sea-50 text-sea-800 ring-sea-200',
+    error: 'bg-red-500/10 text-red-500 ring-red-500/30',
+    success: 'bg-emerald-500/10 text-emerald-500 ring-emerald-500/30',
+    info: 'bg-sea-50 text-accent-fg ring-sea-200',
   };
   return <div className={cx('rounded-xl px-4 py-3 text-sm ring-1', tones[tone])}>{children}</div>;
 }
@@ -60,8 +60,8 @@ export function Badge({ className, children }: { className?: string; children: R
 export function PageTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="mb-6">
-      <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">{title}</h1>
-      {subtitle && <p className="mt-1 text-ink-500">{subtitle}</p>}
+      <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">{title}</h1>
+      {subtitle && <p className="mt-2 text-dim">{subtitle}</p>}
     </div>
   );
 }

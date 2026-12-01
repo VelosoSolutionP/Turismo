@@ -1,0 +1,68 @@
+{
+  "porto-seguro": {
+    "autor": "Renan Barbosa da Rocha",
+    "licenca": "CC BY-SA 3.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Rochas_-_Praia_do_espelho,_Porto_Seguro,_Bahia,_Brasil.jpg"
+  },
+  "gramado": {
+    "autor": "Larissa Fraga",
+    "licenca": "CC BY 3.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Natal_Luz_-_Gramado_-_panoramio.jpg"
+  },
+  "ouro-preto": {
+    "autor": "Alvesgaspar",
+    "licenca": "CC BY-SA 3.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Ouro_Preto_November_2009-6a.jpg"
+  },
+  "serra-do-cipo": {
+    "autor": "Rodrigo.Argenton",
+    "licenca": "CC BY-SA 4.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Cachoeira_Grande_(Serra_do_Cip%C3%B3_-_MG).jpg"
+  },
+  "capitolio": {
+    "autor": "Andreia Reis from São Paulo, Brasil",
+    "licenca": "CC BY 2.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by/2.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Canyons_de_Furnas_-_Minas_Gerais_(4246595438).jpg"
+  },
+  "paraty": {
+    "autor": "Marinelson Almeida - Traveling through Brazil from Niteroi, Brasil",
+    "licenca": "CC BY 2.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by/2.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Centro_Hist%C3%B3rico_de_Paraty_-_RJ_(14042116675).jpg"
+  },
+  "arraial-do-cabo": {
+    "autor": "Ezarate",
+    "licenca": "CC BY-SA 3.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:VistaPraiadoFarol-Arraial_do_Cabo-feb2016.jpg"
+  },
+  "porto-de-galinhas": {
+    "autor": "Beto Quissak",
+    "licenca": "CC BY-SA 4.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Piscinas_Naturais_de_Porto_de_Galinhas_-_Pernambuco.jpg"
+  },
+  "buzios": {
+    "autor": "Leandrobarr",
+    "licenca": "CC BY-SA 3.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Praia_da_Arma%C3%A7%C3%A3o,_B%C3%BAzios_7.JPG"
+  },
+  "chapada-diamantina": {
+    "autor": "Lorena Fróis",
+    "licenca": "CC BY-SA 3.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Do_alto_do_Morro_do_Pai_In%C3%A1cio._Chapada_Diamantina-Ba.jpg"
+  },
+  "jericoacoara": {
+    "autor": "MTur Destinos",
+    "licenca": "Public domain",
+    "licencaUrl": null,
+    "fonte": "https://commons.wikimedia.org/wiki/File:JadeQueiroz_Duna_do_P%C3%B4r_do_Sol_Jericoacoara_CE_(40929119852).jpg"
+  }
+}

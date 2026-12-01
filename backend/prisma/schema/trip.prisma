@@ -12,22 +12,27 @@ enum TripStatus {
 }
 
 model Trip {
-  id          String     @id @default(uuid(7)) @db.Uuid
-  title       String     @db.VarChar(150)
-  destination String     @db.VarChar(150)
-  description String     @db.Text
-  season      TripSeason
-  status      TripStatus @default(DRAFT)
-  startDate   DateTime   @map("start_date") @db.Date
-  endDate     DateTime   @map("end_date") @db.Date
-  price       Decimal    @db.Decimal(10, 2)
-  capacity    Int        @db.SmallInt
+  id            String     @id @default(uuid(7)) @db.Uuid
+  title         String     @db.VarChar(150)
+  destination   String     @db.VarChar(150)
+  description   String     @db.Text
+  season        TripSeason
+  status        TripStatus @default(DRAFT)
+  startDate     DateTime   @map("start_date") @db.Date
+  endDate       DateTime   @map("end_date") @db.Date
+  price         Decimal    @db.Decimal(10, 2)
+  capacity      Int        @db.SmallInt
   /// Contador desnormalizado: evita COUNT(*) em bookings a cada reserva/listagem.
-  seatsTaken  Int        @default(0) @map("seats_taken") @db.SmallInt
-  coverUrl    String?    @map("cover_url") @db.VarChar(500)
-  createdById String     @map("created_by_id") @db.Uuid
-  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  seatsTaken    Int        @default(0) @map("seats_taken") @db.SmallInt
+  coverUrl      String?    @map("cover_url") @db.VarChar(500)
+  departureCity String     @default("Belo Horizonte - MG") @map("departure_city") @db.VarChar(100)
+  /// Pontos altos do roteiro (vitrine e página da viagem).
+  highlights    String[]   @default([]) @db.VarChar(200)
+  /// O que está incluso no pacote.
+  includes      String[]   @default([]) @db.VarChar(200)
+  createdById   String     @map("created_by_id") @db.Uuid
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   createdBy     User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
   bookings      Booking[]

@@ -1,24 +1,193 @@
 @import "tailwindcss";
 
-@theme {
-  --color-sea-50: #effcfb;
-  --color-sea-100: #d6f5f3;
-  --color-sea-200: #b0ebe8;
-  --color-sea-500: #14a3a0;
-  --color-sea-600: #0e8582;
-  --color-sea-700: #0f6a69;
-  --color-sea-800: #115554;
-  --color-sunset-500: #f97316;
-  --color-ink-50: #f8fafc;
-  --color-ink-100: #f1f5f9;
-  --color-ink-200: #e2e8f0;
-  --color-ink-500: #64748b;
-  --color-ink-700: #334155;
-  --color-ink-900: #0f172a;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+/* Tokens da identidade Veloso Solution (mesmos valores do site da empresa).
+   Cores mudam com o tema; medidas e fontes ficam num bloco à parte. */
+:root {
+  color-scheme: dark;
+  --bg: #05060d;
+  --bg-2: #0a0f1e;
+  --text: #eaeeff;
+  --dim: #98a4c6;
+  --card: rgba(12, 17, 34, 0.72);
+  --card-solid: #0c1122;
+  --card-brd: rgba(124, 140, 255, 0.28);
+  --line: rgba(124, 140, 255, 0.2);
+  --elev: rgba(124, 140, 255, 0.08);
+  --c1: #22d3ee;
+  --c2: #3b82f6;
+  --c3: #8b5cf6;
+  --c4: #e879f9;
+  --accent: #22d3ee;
+  --accent-fg: #8ce9ff;
+  --accent-soft: rgba(34, 211, 238, 0.12);
+  --btn-bg: linear-gradient(180deg, #22d3ee, #3b82f6);
+  --btn-fg: #03131c;
+  --shadow: 0 20px 48px -34px rgba(0, 0, 0, 0.74);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #edeff9;
+  --bg-2: #e1e6f5;
+  --text: #141a36;
+  --dim: #4b567e;
+  --card: rgba(255, 255, 255, 0.92);
+  --card-solid: #ffffff;
+  --card-brd: rgba(79, 70, 229, 0.22);
+  --line: rgba(79, 70, 229, 0.14);
+  --elev: rgba(79, 70, 229, 0.06);
+  --c1: #0e7490;
+  --c2: #2563eb;
+  --c3: #6d28d9;
+  --c4: #a21caf;
+  --accent: #2563eb;
+  --accent-fg: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --btn-bg: linear-gradient(180deg, #4f46e5, #2563eb);
+  --btn-fg: #ffffff;
+  --shadow: 0 20px 48px -34px rgba(13, 17, 23, 0.32);
 }
 
+:root {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --r: 18px;
+}
+
+/* Os nomes ink/sea das telas existentes passam a apontar para os tokens:
+   tudo acompanha o tema sem reescrever página por página. */
+@theme inline {
+  --color-ink-50: var(--bg-2);
+  --color-ink-100: var(--elev);
+  --color-ink-200: var(--line);
+  --color-ink-500: var(--dim);
+  --color-ink-700: color-mix(in oklab, var(--text) 82%, transparent);
+  --color-ink-900: var(--text);
+  --color-sea-50: var(--accent-soft);
+  --color-sea-100: var(--accent-soft);
+  --color-sea-200: color-mix(in oklab, var(--accent) 35%, transparent);
+  --color-sea-500: var(--accent);
+  --color-sea-600: var(--accent);
+  --color-sea-700: var(--accent-fg);
+  --color-sea-800: var(--accent-fg);
+  --color-sunset-500: var(--c4);
+  --color-surface: var(--card);
+  --color-surface-solid: var(--card-solid);
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-fg: var(--text);
+  --color-dim: var(--dim);
+  --color-line: var(--line);
+  --color-brd: var(--card-brd);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-c1: var(--c1);
+  --color-c2: var(--c2);
+  --color-c3: var(--c3);
+  --color-c4: var(--c4);
+  --color-btn-fg: var(--btn-fg);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
 body {
-  background: var(--color-ink-50);
-  color: var(--color-ink-900);
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+::selection {
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+@layer components {
+  .glass {
+    background: var(--card);
+    border: 1px solid var(--card-brd);
+    border-radius: var(--r);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow);
+  }
+  .grad {
+    background: linear-gradient(96deg, var(--c1), var(--c2) 45%, var(--c3));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-fg);
+  }
+  .btn-primary {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.08);
+  }
+}
+
+/* Piso em grade com perspectiva: movimento lento (34s) para não competir com o conteúdo. */
+.grid-floor {
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 55vh;
+  pointer-events: none;
+  z-index: -1;
+  perspective: 600px;
+  opacity: 0.55;
+  mask-image: linear-gradient(to top, black 0%, transparent 75%);
+}
+.grid-floor::before {
+  content: "";
+  position: absolute;
+  inset: -50% -50% 0;
+  transform: rotateX(62deg);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  animation: floor 34s linear infinite;
+}
+@keyframes floor {
+  to {
+    background-position: 0 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid-floor::before {
+    animation: none;
+  }
+}
+.glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background:
+    radial-gradient(40rem 28rem at 12% -6%, color-mix(in oklab, var(--c2) 22%, transparent), transparent 70%),
+    radial-gradient(36rem 26rem at 92% 8%, color-mix(in oklab, var(--c3) 18%, transparent), transparent 70%);
 }

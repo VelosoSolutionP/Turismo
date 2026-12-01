@@ -21,7 +21,10 @@ const tripFields = z.object({
   endDate: z.coerce.date(),
   price: z.number().nonnegative(),
   capacity: z.number().int().positive().max(1000),
-  coverUrl: z.url().max(500).nullable().optional(),
+  coverUrl: z.string().max(500).regex(/^(https?:\/\/|\/)/, 'URL ou caminho começando com /').nullable().optional(),
+  departureCity: z.string().trim().min(2).max(100).optional(),
+  highlights: z.array(z.string().trim().min(2).max(200)).max(12).optional(),
+  includes: z.array(z.string().trim().min(2).max(200)).max(15).optional(),
 });
 
 export const createTripBody = tripFields.refine((t) => t.endDate >= t.startDate, {

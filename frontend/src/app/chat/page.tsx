@@ -106,10 +106,10 @@ function ConversationView({ conversation, user }: { conversation: ConversationSu
           const mine = m.sender.id === user.id;
           return (
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm ${mine ? 'bg-sea-600 text-white' : 'bg-ink-100'}`}>
+              <div className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm ${mine ? 'btn-primary' : 'bg-ink-100'}`}>
                 {!mine && conversation.type === 'GROUP' && <p className="text-xs font-semibold text-sea-700">{m.sender.name}</p>}
                 <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                <p className={`mt-0.5 text-right text-[10px] ${mine ? 'text-white/70' : 'text-ink-500'}`}>{time(m.createdAt)}</p>
+                <p className={`mt-0.5 text-right text-[10px] ${mine ? 'opacity-70' : 'text-ink-500'}`}>{time(m.createdAt)}</p>
               </div>
             </div>
           );
