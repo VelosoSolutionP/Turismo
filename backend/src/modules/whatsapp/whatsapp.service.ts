@@ -2,11 +2,7 @@ import type { Database } from '../../infra/database.js';
 import { env } from '../../config/env.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { WhatsappSender } from './whatsapp.client.js';
-
-/** Formato (resumido) do payload de webhook da WhatsApp Cloud API. */
-export interface WhatsappWebhookPayload {
-  entry?: { changes?: { value?: { messages?: { id: string; from: string; type: string; text?: { body: string } }[] } }[] }[];
-}
+import type { IncomingMessage } from './whatsapp.parsers.js';
 
 const SEASON_LABEL: Record<string, string> = {
   LONG_HOLIDAY: 'Feriado prolongado',
@@ -20,19 +16,16 @@ export class WhatsappService {
     private readonly sender: WhatsappSender,
   ) {}
 
-  /** Processa mensagens recebidas. Idempotente: a Meta pode reenviar o mesmo evento. */
-  async handleWebhook(payload: WhatsappWebhookPayload): Promise<void> {
-    const messages = payload.entry?.flatMap((e) => e.changes?.flatMap((c) => c.value?.messages ?? []) ?? []) ?? [];
-
+  /** Processa mensagens recebidas (qualquer provedor). Idempotente: o provedor pode reenviar o evento. */
+  async handleIncoming(messages: IncomingMessage[]): Promise<void> {
     for (const msg of messages) {
-      const text = msg.type === 'text' ? (msg.text?.body ?? '') : null;
       const inserted = await this.db.whatsappEvent.createMany({
-        data: [{ externalId: msg.id, fromPhone: msg.from, body: text, payload: msg as unknown as Prisma.InputJsonValue }],
+        data: [{ externalId: msg.externalId, fromPhone: msg.fromPhone, body: msg.text, payload: msg.raw as Prisma.InputJsonValue }],
         skipDuplicates: true,
       });
       if (inserted.count === 0) continue; // já processado
 
-      await this.sender.sendText(msg.from, await this.replyFor(text ?? ''));
+      await this.sender.sendText(msg.fromPhone, await this.replyFor(msg.text ?? ''));
     }
   }
 

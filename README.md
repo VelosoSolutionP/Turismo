@@ -7,7 +7,7 @@ Agência de excursões em grupo para **feriados prolongados, férias e fim de an
 - **Cupido** 💘: solteiros confirmados na mesma viagem se curtem; curtida recíproca abre um **chat privado**
 - **Casados são terminantemente proibidos** no Cupido e em conversas privadas (regra no backend, não só na tela)
 - **Convites** por WhatsApp (qualquer viajante, solteiro ou casado, pode convidar)
-- **WhatsApp** via webhooks (Cloud API da Meta): notificações + atendimento automático
+- **WhatsApp** pela Evolution API (QR) via webhooks — notificações + atendimento automático; Meta Cloud API pronta para quando liberar
 - **Painel BI** só para o admin (a agência)
 
 ## Arquitetura
@@ -107,19 +107,29 @@ Portas do host: Postgres **5442**, Redis **6382** (as padrão estavam ocupadas n
 | `npm run db:deploy` | aplica migrations em produção |
 | `npm run db:studio` | Prisma Studio |
 
-## WhatsApp (Cloud API da Meta)
+## WhatsApp
 
-1. Crie o app na Meta e configure o número. Preencha `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`,
-   `WHATSAPP_VERIFY_TOKEN` (você escolhe) e `WHATSAPP_APP_SECRET`.
-2. URL do webhook: `https://SEU_DOMINIO/webhooks/whatsapp` (mesmo verify token).
-3. Sem token configurado, as mensagens só aparecem no log (`[whatsapp:dev]`).
+O canal é escolhido por `WHATSAPP_PROVIDER`: `evolution` (padrão em uso), `meta` ou `log` (só registra).
 
-Mensagens recebidas são gravadas em `whatsapp_events` (idempotente pelo id da Meta) e respondidas
-automaticamente — quem escreve "viagens" recebe a lista de pacotes abertos.
+### Evolution API (em uso)
 
-> **Atenção:** fora da janela de 24h após a última mensagem do cliente, a Meta só aceita mensagens
-> de **template aprovado**. As notificações de reserva/convite hoje usam texto livre; para produção,
-> cadastre templates e troque o `sendText` por envio de template.
+Usa a Evolution que já roda no Mundo Zest (`zest-canais-evolution`), com uma **instância própria** (`turimo`) —
+não mexe nos números dos outros projetos.
+
+1. No `.env` da raiz: `COMPOSE_FILE=docker-compose.yml:docker-compose.evolution.yml`, `EVOLUTION_KEY`
+   (a `AUTHENTICATION_API_KEY` da Evolution) e `EVOLUTION_WEBHOOK_SECRET` (qualquer valor aleatório, 16+ caracteres).
+2. `docker compose up -d --build` — o backend entra na rede `zest_default` e conversa com a Evolution pelo nome do container.
+3. Painel → **WhatsApp** → *Conectar WhatsApp* → leia o QR com o celular da agência.
+
+Ao conectar, o backend registra sozinho o webhook (`/webhooks/evolution?k=<segredo>`, evento `MESSAGES_UPSERT`).
+Mensagens recebidas vão para `whatsapp_events` (idempotente) e quem escreve "viagens" recebe os pacotes abertos.
+
+> Evolution é **não oficial** (WhatsApp Web por baixo): evite disparo em massa para não arriscar banimento do número.
+
+### Meta Cloud API (oficial, para depois)
+
+`WHATSAPP_PROVIDER=meta` + `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`;
+webhook em `https://SEU_DOMINIO/webhooks/whatsapp`. Fora da janela de 24h a Meta só aceita **templates aprovados**.
 
 ## API (resumo)
 
@@ -133,6 +143,8 @@ automaticamente — quem escreve "viagens" recebe a lista de pacotes abertos.
 | GET | `/trips/:id/cupid/candidates` · POST `/trips/:id/cupid/likes` · GET `/me/matches` | solteiro confirmado |
 | GET | `/me/conversations` · GET/POST `/conversations/:id/messages` | membro |
 | GET/POST/PATCH | `/admin/trips`, `/admin/bookings`, `/admin/bookings/:id/confirm`, `/admin/bi/overview` | admin |
+| GET/POST | `/admin/whatsapp/status`, `/connect`, `/disconnect`, `/test` | admin |
+| POST | `/webhooks/evolution?k=` | Evolution |
 | GET/POST | `/webhooks/whatsapp` | Meta |
 
 Socket.IO (auth: `{ token }`): emite `chat:message`, `romance:match`, `booking:confirmed`; recebe `chat:send`.

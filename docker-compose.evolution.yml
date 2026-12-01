@@ -1,0 +1,22 @@
+# Liga o backend à Evolution API que já roda no Mundo Zest (container zest-canais-evolution).
+# Uso: docker compose -f docker-compose.yml -f docker-compose.evolution.yml up -d
+# (ou COMPOSE_FILE=docker-compose.yml:docker-compose.evolution.yml no .env da raiz)
+services:
+  backend:
+    environment:
+      WHATSAPP_PROVIDER: evolution
+      EVOLUTION_URL: http://zest-canais-evolution:8080
+      EVOLUTION_KEY: ${EVOLUTION_KEY:?defina EVOLUTION_KEY no .env da raiz}
+      EVOLUTION_INSTANCE: ${EVOLUTION_INSTANCE:-turimo}
+      EVOLUTION_WEBHOOK_SECRET: ${EVOLUTION_WEBHOOK_SECRET:?defina EVOLUTION_WEBHOOK_SECRET no .env da raiz}
+      # a Evolution chama o backend pelo nome dele dentro da rede zest_default
+      EVOLUTION_WEBHOOK_URL: http://turimo-backend:3333/webhooks/evolution
+    networks:
+      default: {}
+      zest:
+        aliases: [turimo-backend]
+
+networks:
+  zest:
+    external: true
+    name: zest_default

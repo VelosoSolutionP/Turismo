@@ -59,6 +59,7 @@ function Dashboard() {
           <Field label="De"><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
           <Field label="Até"><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
           <Link href="/admin/viagens"><Button variant="secondary">Gerenciar viagens</Button></Link>
+          <Link href="/admin/whatsapp"><Button variant="secondary">WhatsApp</Button></Link>
         </div>
       </div>
       {error && <div className="mb-4"><Alert>{error}</Alert></div>}

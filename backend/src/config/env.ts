@@ -12,7 +12,19 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:3020'),
   FRONTEND_URL: z.string().url().default('http://localhost:3020'),
 
-  // WhatsApp Cloud API (Meta). Sem token, as mensagens só são logadas.
+  // Canal de WhatsApp: evolution (não oficial, QR), meta (Cloud API oficial) ou log (só registra).
+  WHATSAPP_PROVIDER: z.enum(['evolution', 'meta', 'log']).default('log'),
+
+  // Evolution API v2
+  EVOLUTION_URL: z.string().url().optional(),
+  EVOLUTION_KEY: z.string().optional(),
+  EVOLUTION_INSTANCE: z.string().regex(/^[a-z0-9-]{3,40}$/).default('turimo'),
+  /** Segredo que a Evolution manda na URL do webhook (?k=). */
+  EVOLUTION_WEBHOOK_SECRET: z.string().min(16).optional(),
+  /** URL deste backend vista DE DENTRO do container da Evolution. */
+  EVOLUTION_WEBHOOK_URL: z.string().url().optional(),
+
+  // WhatsApp Cloud API (Meta)
   WHATSAPP_TOKEN: z.string().optional(),
   WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
   WHATSAPP_VERIFY_TOKEN: z.string().optional(),
