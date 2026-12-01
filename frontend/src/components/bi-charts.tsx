@@ -3,7 +3,7 @@
 export function StatTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="glass !rounded-2xl p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-ink-500">{label}</p>
+      <p className="text-xs font-medium text-ink-500">{label}</p>
       <p className="mt-1 text-2xl font-extrabold tabular-nums text-ink-900">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-ink-500">{hint}</p>}
     </div>

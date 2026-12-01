@@ -21,10 +21,10 @@ export function TripCard({ trip, priority = false }: { trip: Trip; priority?: bo
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <div className="absolute left-3 top-3"><SeasonBadge season={trip.season} onImage /></div>
         <div className="absolute inset-x-4 bottom-3 flex items-end justify-between text-white">
-          <span className="font-mono text-xs uppercase tracking-widest text-white/85">
+          <span className=" text-xs text-white/85">
             {shortDate(trip.startDate)} → {shortDate(trip.endDate)}
           </span>
-          <span className="rounded-full bg-black/40 px-2.5 py-1 font-mono text-[11px] backdrop-blur">{n} noites</span>
+          <span className="rounded-full bg-black/40 px-2.5 py-1 text-xs backdrop-blur">{n} noites</span>
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
@@ -42,7 +42,7 @@ export function TripCard({ trip, priority = false }: { trip: Trip; priority?: bo
               <span className="text-xs text-dim">a partir de</span>
               <p className="font-display text-xl font-extrabold text-fg">{brl(trip.price)}</p>
             </div>
-            <span className={soldOut ? 'text-sm font-semibold text-red-500' : 'font-mono text-xs text-dim'}>
+            <span className={soldOut ? 'text-sm font-semibold text-red-500' : ' text-xs text-dim'}>
               {soldOut ? 'Esgotada' : `${trip.seatsLeft} vagas`}
             </span>
           </div>

@@ -23,10 +23,10 @@ async function TripDetail({ params }: { params: Promise<{ id: string }> }) {
         <TripCover src={trip.coverUrl} alt={trip.destination} priority sizes="100vw" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/30" />
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-10 sm:px-6">
-          <Link href="/#viagens" className="mb-4 inline-block font-mono text-xs uppercase tracking-widest text-white/80 hover:text-white">← todas as viagens</Link>
+          <Link href="/#viagens" className="mb-4 inline-block text-xs text-white/80 hover:text-white">← todas as viagens</Link>
           <div className="flex flex-wrap items-center gap-2">
             <SeasonBadge season={trip.season} onImage />
-            <span className="rounded-full bg-black/40 px-2.5 py-0.5 font-mono text-[11px] text-white backdrop-blur">{n} noites</span>
+            <span className="rounded-full bg-black/40 px-2.5 py-0.5 text-xs text-white backdrop-blur">{n} noites</span>
           </div>
           <h1 className="mt-3 max-w-3xl text-4xl font-extrabold text-white drop-shadow-lg sm:text-6xl">{trip.title}</h1>
           <p className="mt-2 text-lg text-white/85">
@@ -34,7 +34,7 @@ async function TripDetail({ params }: { params: Promise<{ id: string }> }) {
           </p>
         </div>
         {credit && (
-          <a href={credit.fonte} target="_blank" rel="noopener noreferrer" className="absolute bottom-2 right-3 font-mono text-[10px] text-white/60 hover:text-white">
+          <a href={credit.fonte} target="_blank" rel="noopener noreferrer" className="absolute bottom-2 right-3 text-[10px] text-white/60 hover:text-white">
             Foto: {credit.autor} · {credit.licenca}
           </a>
         )}
@@ -79,7 +79,7 @@ async function TripDetail({ params }: { params: Promise<{ id: string }> }) {
 
         <aside>
           <div className="glass sticky top-28 p-6">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-dim">por pessoa · saída de {trip.departureCity}</p>
+            <p className=" text-xs text-dim">por pessoa · saída de {trip.departureCity}</p>
             <p className="mt-1 font-display text-4xl font-extrabold">{brl(trip.price)}</p>
             <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-ink-100">
               <div className="h-full rounded-full bg-gradient-to-r from-c1 to-c2" style={{ width: `${Math.max((trip.seatsTaken / trip.capacity) * 100, 4)}%` }} />

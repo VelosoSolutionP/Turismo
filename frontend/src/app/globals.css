@@ -4,47 +4,47 @@
    Cores mudam com o tema; medidas e fontes ficam num bloco à parte. */
 :root {
   color-scheme: dark;
-  --bg: #05060d;
-  --bg-2: #0a0f1e;
-  --text: #eaeeff;
-  --dim: #98a4c6;
-  --card: rgba(12, 17, 34, 0.72);
-  --card-solid: #0c1122;
-  --card-brd: rgba(124, 140, 255, 0.28);
-  --line: rgba(124, 140, 255, 0.2);
-  --elev: rgba(124, 140, 255, 0.08);
-  --c1: #22d3ee;
-  --c2: #3b82f6;
-  --c3: #8b5cf6;
-  --c4: #e879f9;
-  --accent: #22d3ee;
-  --accent-fg: #8ce9ff;
-  --accent-soft: rgba(34, 211, 238, 0.12);
-  --btn-bg: linear-gradient(180deg, #22d3ee, #3b82f6);
-  --btn-fg: #03131c;
-  --shadow: 0 20px 48px -34px rgba(0, 0, 0, 0.74);
+  --bg: #0b0709;
+  --bg-2: #150c10;
+  --text: #fff4ee;
+  --dim: #c9afa6;
+  --card: rgba(32, 17, 21, 0.66);
+  --card-solid: #1a0f13;
+  --card-brd: rgba(255, 138, 76, 0.26);
+  --line: rgba(255, 138, 76, 0.16);
+  --elev: rgba(255, 138, 76, 0.08);
+  --c1: #ffb020;
+  --c2: #ff6b35;
+  --c3: #ff2e63;
+  --c4: #ff4fd8;
+  --accent: #ff6b35;
+  --accent-fg: #ffa36c;
+  --accent-soft: rgba(255, 107, 53, 0.14);
+  --btn-bg: linear-gradient(135deg, #ffb020, #ff6b35 50%, #ff2e63);
+  --btn-fg: #1b0b06;
+  --shadow: 0 24px 56px -34px rgba(0, 0, 0, 0.8);
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #edeff9;
-  --bg-2: #e1e6f5;
-  --text: #141a36;
-  --dim: #4b567e;
-  --card: rgba(255, 255, 255, 0.92);
+  --bg: #fff7f2;
+  --bg-2: #ffeee4;
+  --text: #2a1410;
+  --dim: #7a5a50;
+  --card: rgba(255, 255, 255, 0.9);
   --card-solid: #ffffff;
-  --card-brd: rgba(79, 70, 229, 0.22);
-  --line: rgba(79, 70, 229, 0.14);
-  --elev: rgba(79, 70, 229, 0.06);
-  --c1: #0e7490;
-  --c2: #2563eb;
-  --c3: #6d28d9;
-  --c4: #a21caf;
-  --accent: #2563eb;
-  --accent-fg: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.1);
-  --btn-bg: linear-gradient(180deg, #4f46e5, #2563eb);
+  --card-brd: rgba(224, 78, 18, 0.2);
+  --line: rgba(224, 78, 18, 0.13);
+  --elev: rgba(224, 78, 18, 0.06);
+  --c1: #c77700;
+  --c2: #e04e12;
+  --c3: #d81b50;
+  --c4: #c2189b;
+  --accent: #e04e12;
+  --accent-fg: #c2410c;
+  --accent-soft: rgba(224, 78, 18, 0.1);
+  --btn-bg: linear-gradient(135deg, #f59e0b, #e04e12 50%, #d81b50);
   --btn-fg: #ffffff;
-  --shadow: 0 20px 48px -34px rgba(13, 17, 23, 0.32);
+  --shadow: 0 24px 56px -34px rgba(80, 30, 10, 0.3);
 }
 
 :root {
@@ -86,7 +86,6 @@
   --color-btn-fg: var(--btn-fg);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sora), var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-mono-jb), ui-monospace, monospace;
 }
 
 html {
@@ -129,25 +128,41 @@ h4 {
     box-shadow: var(--shadow);
   }
   .grad {
-    background: linear-gradient(96deg, var(--c1), var(--c2) 45%, var(--c3));
+    background: linear-gradient(96deg, var(--c1), var(--c2) 35%, var(--c3) 70%, var(--c1));
+    background-size: 220% 100%;
+    animation: shimmer 9s ease-in-out infinite alternate;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
     color: var(--accent-fg);
   }
+  .eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--btn-bg);
+  }
   .btn-primary {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
     background: var(--btn-bg);
     color: var(--btn-fg);
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), filter 0.3s;
   }
   .btn-primary:hover {
-    filter: brightness(1.08);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px -14px var(--c3);
   }
+
 }
 
 /* Piso em grade com perspectiva: movimento lento (34s) para não competir com o conteúdo. */
@@ -188,6 +203,214 @@ h4 {
   pointer-events: none;
   z-index: -2;
   background:
-    radial-gradient(40rem 28rem at 12% -6%, color-mix(in oklab, var(--c2) 22%, transparent), transparent 70%),
-    radial-gradient(36rem 26rem at 92% 8%, color-mix(in oklab, var(--c3) 18%, transparent), transparent 70%);
+    radial-gradient(40rem 28rem at 12% -6%, color-mix(in oklab, var(--c2) 20%, transparent), transparent 70%),
+    radial-gradient(36rem 26rem at 92% 8%, color-mix(in oklab, var(--c3) 16%, transparent), transparent 70%);
+}
+
+/* ================= Animações ================= */
+@keyframes shimmer {
+  to { background-position: 100% 0; }
+}
+
+/* Entrada ao rolar (componente <Reveal>) */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+  filter: blur(6px);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease), filter 0.9s var(--ease);
+  transition-delay: var(--delay, 0ms);
+}
+[data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Título do hero: palavras sobem uma a uma */
+.word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.6em) rotate(3deg);
+  animation: word-in 0.9s var(--ease) forwards;
+  animation-delay: calc(var(--i) * 90ms + 100ms);
+}
+@keyframes word-in {
+  to { opacity: 1; transform: none; }
+}
+
+/* Gota d'água: ondulação no ponto do clique (qualquer .btn-primary ou [data-ripple]) */
+.ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.18) 45%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  animation: ripple 0.75s var(--ease) forwards;
+}
+@keyframes ripple {
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* Holofote que segue o cursor nos cards (.spot) */
+.spot {
+  position: relative;
+}
+.spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--c2) 22%, transparent), transparent 45%);
+}
+.spot:hover::after {
+  opacity: 1;
+}
+
+/* Flutuação suave (cartão de embarque) */
+.float {
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float {
+  50% { transform: translateY(-12px) rotate(-0.6deg); }
+}
+
+/* Bolhas de luz que derivam devagar ao fundo */
+.blob {
+  position: fixed;
+  z-index: -2;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  33% { transform: translate(8vw, 6vh) scale(1.15); }
+  66% { transform: translate(-6vw, 10vh) scale(0.9); }
+  100% { transform: translate(4vw, -4vh) scale(1.05); }
+}
+
+/* Letreiro de destinos */
+.marquee {
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 45s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ===== Botão do WhatsApp com efeito de água ===== */
+.wa {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  color: #fff;
+  isolation: isolate;
+  transition: transform 0.5s var(--ease);
+  animation: bob 4s ease-in-out infinite;
+}
+.wa:hover {
+  transform: scale(1.08);
+}
+/* ondas concêntricas, como pedra caindo na água */
+.wa-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(37, 211, 102, 0.7);
+  z-index: -2;
+  animation: wa-ring 3s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.wa-ring:nth-child(2) { animation-delay: 1s; }
+.wa-ring:nth-child(3) { animation-delay: 2s; }
+@keyframes wa-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.3); opacity: 0; }
+}
+/* bolha com água balançando por dentro */
+.wa-body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  z-index: -1;
+  background: #128c4a;
+  box-shadow: 0 12px 30px -8px rgba(37, 211, 102, 0.75), inset 0 -6px 14px rgba(0, 0, 0, 0.25);
+}
+.wa-wave {
+  position: absolute;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  border-radius: 42%;
+  background: #25d366;
+  top: 38%;
+  animation: wa-wave 6s linear infinite;
+}
+.wa-wave.two {
+  top: 45%;
+  border-radius: 38%;
+  background: rgba(120, 255, 170, 0.45);
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+.wa:hover .wa-wave { top: 8%; transition: top 0.8s var(--ease); }
+.wa:hover .wa-wave.two { top: 14%; }
+@keyframes wa-wave {
+  to { transform: rotate(360deg); }
+}
+@keyframes bob {
+  50% { transform: translateY(-6px); }
+}
+.wa-label {
+  position: absolute;
+  right: calc(100% + 12px);
+  white-space: nowrap;
+  border-radius: 9999px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--card-solid);
+  color: var(--text);
+  border: 1px solid var(--card-brd);
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 0.35s, transform 0.35s var(--ease);
+  pointer-events: none;
+}
+.wa:hover .wa-label { opacity: 1; transform: none; }
+
+/* FAQ */
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .plus { transition: transform 0.4s var(--ease); }
+.faq[open] summary .plus { transform: rotate(45deg); }
+.faq[open] .faq-body { animation: faq-open 0.5s var(--ease); }
+@keyframes faq-open {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-reveal], .word { opacity: 1; transform: none; filter: none; }
 }

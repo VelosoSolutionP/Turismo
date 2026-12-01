@@ -71,7 +71,7 @@ function Dashboard() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-xs uppercase text-ink-500">
+              <thead className="text-left text-xs text-ink-500">
                 <tr><th className="py-2">Viajante</th><th>WhatsApp</th><th>Viagem</th><th>Valor</th><th>Pedido em</th><th /></tr>
               </thead>
               <tbody className="divide-y divide-ink-100">

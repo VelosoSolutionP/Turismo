@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { Inter, JetBrains_Mono, Sora } from 'next/font/google';
+import { Inter, Sora } from 'next/font/google';
 import { AuthProvider } from '@/components/auth-provider';
+import { Effects } from '@/components/effects';
 import { Header } from '@/components/header';
 import { WhatsappButton } from '@/components/whatsapp-button';
 import './globals.css';
@@ -10,7 +11,6 @@ import './globals.css';
 // next/font baixa as fontes no build e serve do próprio domínio (nada de CDN em produção).
 const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
 const sora = Sora({ variable: '--font-sora', subsets: ['latin'], weight: ['400', '600', '700', '800'] });
-const mono = JetBrains_Mono({ variable: '--font-mono-jb', subsets: ['latin'], weight: ['400', '500'] });
 
 export const metadata: Metadata = {
   title: { default: 'Turimo — Excursões para feriados, férias e fim de ano', template: '%s · Turimo' },
@@ -22,13 +22,16 @@ const themeScript = `try{document.documentElement.dataset.theme=localStorage.get
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="pt-BR" data-theme="dark" suppressHydrationWarning className={`${inter.variable} ${sora.variable} ${mono.variable} h-full antialiased`}>
+    <html lang="pt-BR" data-theme="dark" suppressHydrationWarning className={`${inter.variable} ${sora.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-full flex-col font-sans">
         <div className="glow" aria-hidden />
         <div className="grid-floor" aria-hidden />
+        <div className="blob left-[-10vw] top-[10vh] h-[34rem] w-[34rem] bg-[var(--c2)]" aria-hidden />
+        <div className="blob right-[-12vw] top-[40vh] h-[30rem] w-[30rem] bg-[var(--c3)] [animation-delay:-9s]" aria-hidden />
+        <Effects />
         <AuthProvider>
           {/* o menu lê o pathname (dado de runtime): fica em Suspense, com a barra estática no shell */}
           <Suspense fallback={<HeaderShell />}>
