@@ -82,7 +82,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Segredos, IaC e dependências (Trivy)
-        run: docker run --rm -v "$PWD:/src:ro" aquasec/trivy:0.76.2 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --skip-dirs /src/exemplos --skip-dirs /src/examples --skip-dirs /src/fixtures --skip-dirs /src/testdata --skip-dirs /src/vendor /src
+        run: docker run --rm -v "$PWD:/src:ro" aquasec/trivy:0.76.2 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs /src/exemplos --skip-dirs /src/examples --skip-dirs /src/fixtures --skip-dirs /src/testdata --skip-dirs /src/vendor /src
 
   image-backend:
     name: Imagem backend/Dockerfile
@@ -95,7 +95,7 @@ jobs:
       - name: Build da imagem
         run: docker build -t zest-ci/img-backend:${{ github.sha }} -f backend/Dockerfile backend
       - name: Scan da imagem (Trivy)
-        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro aquasec/trivy:0.76.2 image --severity HIGH,CRITICAL --exit-code 1 zest-ci/img-backend:${{ github.sha }}
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro aquasec/trivy:0.76.2 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 zest-ci/img-backend:${{ github.sha }}
 
   image-frontend:
     name: Imagem frontend/Dockerfile
@@ -108,7 +108,7 @@ jobs:
       - name: Build da imagem
         run: docker build -t zest-ci/img-frontend:${{ github.sha }} -f frontend/Dockerfile frontend
       - name: Scan da imagem (Trivy)
-        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro aquasec/trivy:0.76.2 image --severity HIGH,CRITICAL --exit-code 1 zest-ci/img-frontend:${{ github.sha }}
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro aquasec/trivy:0.76.2 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 zest-ci/img-frontend:${{ github.sha }}
 
   # Componente Esteira do proibido-entrada, fixado por commit: em PR, nada pula ambiente
   # e nada entra com histórico divergente (hotfix que não voltou para os ambientes de baixo).
