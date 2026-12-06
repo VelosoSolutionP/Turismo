@@ -41,6 +41,10 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - name: Dependências
         run: npm ci
+      - name: Prisma (gera o client, como o build da imagem)
+        run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
       - name: Testes
         run: npm run test --if-present
       - name: Build
@@ -204,7 +208,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      EQA_COMMIT: 98ef3fbd962727d0bb91449c8f7a637b0ce57f0f
+      EQA_COMMIT: 0a473414f5576cc6b5442b67311407c530e362f5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
