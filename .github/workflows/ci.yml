@@ -1,0 +1,269 @@
+# Esteira montada pela Esteira QA (fábrica) para VelosoSolutionP/Turismo:
+#   base         ZEST Pipeline (Mundo ZEST): build, segurança e imagens
+#   promocao     pe esteira conferir (proibido-entrada): nada pula dev → hml → main
+#   testes       a suíte de cada stack em linux e windows
+#   portao-qa    eqa: os resultados de todos os sistemas viram evidência; falha em um só já conta
+#   esteira-ok   único check exigido pelas regras das branches
+# Gerado pelo ZEST Pipeline. Revise antes do merge.
+# Versões fixadas por SHA/tag; atualize por PR (Dependabot/Renovate), nunca para latest.
+name: ci
+
+on:
+  push:
+    branches: [dev, hml, main]
+  pull_request:
+    branches: [dev, hml, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  node-backend:
+    name: Node backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Dependências
+        run: npm ci
+      - name: Prisma (gera o client, como o build da imagem)
+        run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
+      - name: Testes
+        run: npm run test --if-present
+      - name: Build
+        run: npm run build
+      - name: Dependências vulneráveis
+        run: npm audit --omit=dev --audit-level=high
+
+  node-frontend:
+    name: Node frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Dependências
+        run: npm ci
+      - name: Testes
+        run: npm run test --if-present
+      - name: Build
+        run: npm run build
+      - name: Dependências vulneráveis
+        run: npm audit --omit=dev --audit-level=high
+
+  security:
+    name: Segurança do repositório
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Segredos, IaC e dependências (Trivy)
+        run: docker run --rm -v "$PWD:/src:ro" aquasec/trivy:0.76.2 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs /src/exemplos --skip-dirs /src/examples --skip-dirs /src/fixtures --skip-dirs /src/testdata --skip-dirs /src/vendor /src
+
+  image-backend:
+    name: Imagem backend/Dockerfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build da imagem
+        run: docker build -t zest-ci/img-backend:${{ github.sha }} -f backend/Dockerfile backend
+      - name: Scan da imagem (Trivy)
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro aquasec/trivy:0.76.2 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 zest-ci/img-backend:${{ github.sha }}
+
+  image-frontend:
+    name: Imagem frontend/Dockerfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build da imagem
+        run: docker build -t zest-ci/img-frontend:${{ github.sha }} -f frontend/Dockerfile frontend
+      - name: Scan da imagem (Trivy)
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro aquasec/trivy:0.76.2 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 zest-ci/img-frontend:${{ github.sha }}
+
+  # Componente Esteira do proibido-entrada, fixado por commit: em PR, nada pula ambiente
+  # e nada entra com histórico divergente (hotfix que não voltou para os ambientes de baixo).
+  promocao:
+    name: Promoção de ambiente (pe)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: VelosoSolutionP/proibido-entrada
+          ref: 6510a014a2f04421abc97db0e1f62d3def5fcdb2
+          path: _pe
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 10.0.x
+      - name: Compilar pe
+        run: dotnet build _pe/src/ProibidoEntrada.Cli -c Release -o "$RUNNER_TEMP/pe"
+      - name: pe esteira conferir
+        run: |
+          rm -rf _pe
+          # o checkout com fetch-depth: 0 já trouxe todas as branches (e funciona em repositório privado)
+          # só os ambientes que já existem (na primeira esteira, dev e hml ainda não foram criados)
+          amb=""
+          for a in dev hml main; do
+            if git show-ref --verify --quiet "refs/remotes/origin/$a"; then amb="$amb,$a"; fi
+          done
+          amb="${amb#,}"
+          if [ -z "$amb" ]; then echo "nenhum ambiente existe ainda: nada a conferir"; exit 0; fi
+          echo "ambientes: $amb"
+          "$RUNNER_TEMP/pe/pe" esteira conferir --ambientes "$amb"
+
+  # A suíte de cada stack em cada sistema. Ninguém decide aqui: falha de teste não derruba o job
+  # (|| true); quem decide é o portão, com todas as execuções na mão.
+  testes:
+    name: Testes (${{ matrix.so }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - so: linux
+            runner: ubuntu-latest
+          - so: windows
+            runner: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI: "true"
+      GOTOOLCHAIN: auto
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pasta de resultados
+        run: |
+          RES="$PWD/_resultados"
+          if command -v cygpath >/dev/null; then RES="$(cygpath -m "$RES")"; fi
+          mkdir -p "$RES" && echo "RES=$RES" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Dependências Node (backend)
+        working-directory: backend
+        run: |
+          npm ci --no-audit --no-fund
+      - name: Testes Node · vitest (backend)
+        working-directory: backend
+        run: |
+          npx vitest run --reporter=default --reporter=json --outputFile.json="$RES/node-1.json" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: resultados-${{ matrix.so }}
+          path: _resultados
+          if-no-files-found: warn
+          retention-days: 30
+
+  # Portão de QA com o eqa fixado por commit (não o código do PR). Barrado = esteira-ok vermelho
+  # = merge recusado. O relatório e o registro da rodada ficam no artefato qa-relatorio.
+  portao-qa:
+    name: Portão de QA (eqa)
+    needs: [testes]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EQA_COMMIT: 0a473414f5576cc6b5442b67311407c530e362f5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Instalar eqa fixado
+        run: |
+          GOTOOLCHAIN=auto GOBIN="$RUNNER_TEMP/bin" go install "github.com/VelosoSolutionP/esteira-qa/cmd/eqa@$EQA_COMMIT"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: resultados-*
+          path: _r
+      - name: Portão de QA
+        run: |
+          set +e
+          eqa rodada nova || exit 2
+          if [ -f qa/plano.json ]; then eqa plano qa/plano.json || exit 2; fi
+          falta=0
+          imp() { fmt=$1; so=$2; shift 2; for f in "$@"; do [ -f "$f" ] || continue; eqa importar "$fmt" "$f" --config "$so" || echo "::warning::não deu para importar $f"; done; }
+          for so in linux windows; do
+            d="_r/resultados-$so"
+            if [ ! -d "$d" ]; then echo "::error::os testes em $so não rodaram (veja o job Testes ($so))"; falta=1; continue; fi
+            imp jest "$so" "$d/node-1.json"
+          done
+          eqa portao --relatorio qa-relatorio
+          codigo=$?
+          cp -r .qa qa-relatorio/registro 2>/dev/null
+          if [ "$falta" = 1 ] && [ "$codigo" = 0 ]; then codigo=1; fi
+          exit $codigo
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: qa-relatorio
+          path: qa-relatorio
+          retention-days: 90
+
+  # Único check exigido nas branches dev, hml, main. "skipped" só vale para a promoção fora de PR.
+  esteira-ok:
+    name: esteira-ok
+    if: always()
+    needs: [image-backend, image-frontend, node-backend, node-frontend, portao-qa, promocao, security, testes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir resultado dos jobs
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTADOS" | python3 -c '
+          import json, sys
+          ruins = {k: v["result"] for k, v in json.load(sys.stdin).items()
+                   if v["result"] != "success" and not (k == "promocao" and v["result"] == "skipped")}
+          for k, r in ruins.items(): print(f"::error::{k}: {r}")
+          sys.exit(1 if ruins else 0)'
