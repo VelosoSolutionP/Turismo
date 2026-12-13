@@ -6,6 +6,10 @@ RUN npm ci
 COPY . .
 # prisma.config.ts exige DATABASE_URL; no build só geramos o client
 RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npx prisma generate && npm run build
+# só dependências de produção: tira da imagem final as ferramentas de dev (typescript,
+# vitest, socket.io-client) — é nelas que o Trivy acha as vulnerabilidades de app.
+RUN npm prune --omit=dev --no-audit --no-fund \
+ && rm -rf node_modules/typescript node_modules/@typescript
 
 # ---- runtime ----
 FROM node:22-alpine
